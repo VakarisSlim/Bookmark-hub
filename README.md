@@ -2,7 +2,7 @@
 
 A self-hosted bookmarking and personal media tracking web application.
 
-Tech Stack
+# Tech Stack:
 
 - **Frontend:** React (Vite) + TypeScript + Tailwind CSS
 - **Backend:** Node.js + Express + TypeScript
