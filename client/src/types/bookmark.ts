@@ -1,28 +1,42 @@
-export interface Category {
-  id: string;
-  name: string;
-}
 export interface Status {
-  id: string;
+  id: number;
   name: string;
-  categoryID: string;
+  categoryId: number;
 }
+
 export interface Tag {
-  id: string;
+  id: number;
   name: string;
-  categoryID: string;
+  categoryId: number;
 }
+
+export interface CustomField {
+  id: number;
+  name: string;
+  type: string;
+  categoryId: number;
+}
+
+export interface Category {
+  id: number;
+  name: string;
+  statuses?: Status[];
+  tags?: Tag[];
+  customFields?: CustomField[];
+}
+
 export interface BookmarkItem {
-  id: string;
+  id: number;
   createdAt: string;
+  updatedAt: string;
   title: string;
-  url?: string;
-  description?: string;
-  imageURL?: string;
+  url?: string | null;
+  description?: string | null;
+  imageUrl?: string | null;
 
-  categoryID: string;
-  statusID?: string;
-  tagIDs?: string[];
+  categoryId: number;
+  statusId?: number | null;
+  tagIds?: number[];
 
-  customFields?: Record<string, string | number | boolean>;
+  customFields?: Record<string, string | number | boolean> | null;
 }

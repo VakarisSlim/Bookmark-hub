@@ -1,15 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { SideBar } from "./components/sideBar";
 import { SearchBar } from "./components/searchBar";
-import {
-  mockCategories,
-  mockStatuses,
-  mockTags,
-  mockBookmarkItems,
-} from "./data/mockData";
 import { BookmarkCard } from "./components/bookmarkCard";
 import { FilterBar } from "./components/filterBar";
-import type { BookmarkItem } from "./types/bookmark";
+import type { Category, BookmarkItem } from "./types/bookmark";
 
 function App() {
   const [searchQuery, setSearchQuery] = useState("");
@@ -18,6 +12,23 @@ function App() {
   const [selectedTagId, setSelectedTagId] = useState("");
   const [sortField, setSortField] = useState("createdAt");
   const [sortDirection, setSortDirection] = useState<"asc" | "desc">("desc");
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [bookmarks, setBookmarks] = useState<BookmarkItem[]>([]);
+
+  useEffect(() => {
+    async function loadData() {
+      const [catRes, bmRes] = await Promise.all([
+        fetch("http://localhost:5000/api/categories"),
+        fetch("http://localhost:5000/api/bookmarks"),
+      ]);
+      setCategories(await catRes.json());
+      setBookmarks(await bmRes.json());
+    }
+    loadData();
+  }, []);
+
+  const statuses = categories.flatMap((c) => c.statuses ?? []);
+  const tags = categories.flatMap((c) => c.tags ?? []);
 
   function handleCategoryChange(categoryId: string) {
     setSelectedCategoryId(categoryId);
@@ -34,9 +45,9 @@ function App() {
 
   const itemsForSortKeys =
     selectedCategoryId === ""
-      ? mockBookmarkItems
-      : mockBookmarkItems.filter(
-          (item) => item.categoryID === selectedCategoryId,
+      ? bookmarks
+      : bookmarks.filter(
+          (item) => String(item.categoryId) === selectedCategoryId,
         );
   const customSortKeys = Array.from(
     new Set(
@@ -47,19 +58,23 @@ function App() {
   //else filter items based on title. Filters items based on selected category, status, and tag.
   // If no category is selected, all categories are included. If no status is selected,
   // all statuses are included. If no tag is selected, all tags are included.
-  const filteredItems = mockBookmarkItems
+  const filteredItems = bookmarks
     .filter((item) => {
       const matchesSearch =
-        searchQuery.trim() === "" || item.title.includes(searchQuery.trim());
+        searchQuery.trim() === "" ||
+        item.title.toLowerCase().includes(searchQuery.trim().toLowerCase());
 
       const matchesCategory =
-        selectedCategoryId === "" || item.categoryID === selectedCategoryId;
+        selectedCategoryId === "" ||
+        String(item.categoryId) === selectedCategoryId;
 
       const matchesStatus =
-        selectedStatusId === "" || item.statusID === selectedStatusId;
+        selectedStatusId === "" ||
+        String(item.statusId ?? "") === selectedStatusId;
 
       const matchesTag =
-        selectedTagId === "" || (item.tagIDs?.includes(selectedTagId) ?? false);
+        selectedTagId === "" ||
+        (item.tagIds?.map(String).includes(selectedTagId) ?? false);
 
       return matchesSearch && matchesCategory && matchesStatus && matchesTag;
     })
@@ -82,9 +97,9 @@ function App() {
       <main className="flex-1 p-6">
         <SearchBar query={searchQuery} onSearchChange={setSearchQuery} />
         <FilterBar
-          categories={mockCategories}
-          statuses={mockStatuses}
-          tags={mockTags}
+          categories={categories}
+          statuses={statuses}
+          tags={tags}
           customSortKeys={customSortKeys}
           selectedCategoryId={selectedCategoryId}
           selectedStatusId={selectedStatusId}

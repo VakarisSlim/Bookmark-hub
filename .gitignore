@@ -43,3 +43,9 @@ desktop.ini
 .vscode/*
 !.vscode/settings.json
 !.vscode/extensions.json
+
+# Auto-generated AI agent skills (recreated by postinstall)
+server/.agents/
+server/.claude/
+server/.cursor/
+server/.devin/

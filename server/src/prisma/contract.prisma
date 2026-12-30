@@ -1,0 +1,68 @@
+// use prisma-8
+
+capabilities {
+  +postgres18
+  +postgresDriver
+}
+
+model Category {
+  id           Int            @id @default(autoincrement())
+  name         String         @unique
+  statuses     Status[]
+  tags         Tag[]
+  customFields CustomField[]
+  bookmarks    BookmarkItem[]
+}
+
+model Status {
+  id         Int            @id @default(autoincrement())
+  name       String
+  category   Category       @relation(fields: [categoryId], references: [id])
+  categoryId Int
+  bookmarks  BookmarkItem[]
+  @@unique([name, categoryId])
+}
+
+model Tag {
+  id         Int           @id @default(autoincrement())
+  name       String
+  category   Category      @relation(fields: [categoryId], references: [id])
+  categoryId Int
+  bookmarks  BookmarkTag[]
+  @@unique([name, categoryId])
+}
+
+model CustomField {
+  id         Int      @id @default(autoincrement())
+  name       String
+  type       String   @default("string") // e.g. "string", "number", "boolean"
+  category   Category @relation(fields: [categoryId], references: [id])
+  categoryId Int
+  @@unique([name, categoryId])
+}
+
+model BookmarkItem {
+  id           Int           @id @default(autoincrement())
+  title        String
+  url          String?
+  description  String?
+  imageUrl     String?
+  customFields Json?
+  category     Category      @relation(fields: [categoryId], references: [id])
+  categoryId   Int
+  status       Status?       @relation(fields: [statusId], references: [id])
+  statusId     Int?
+  tags         BookmarkTag[]
+  createdAt    DateTime      @default(now()) @onCreate(now())
+  updatedAt    temporal.UpdatedAt
+}
+
+// Join table connecting BookmarkItem <-> Tag (many-to-many)
+model BookmarkTag {
+  bookmark   BookmarkItem @relation(fields: [bookmarkId], references: [id])
+  bookmarkId Int
+  tag        Tag          @relation(fields: [tagId], references: [id])
+  tagId      Int
+
+  @@id([bookmarkId, tagId])
+}

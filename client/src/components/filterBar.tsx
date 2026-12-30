@@ -34,9 +34,11 @@ export function FilterBar({
   onSortDirectionChange,
 }: FilterBarProps) {
   const categoryStatuses = statuses.filter(
-    (s) => s.categoryID === selectedCategoryId,
+    (s) => String(s.categoryId) === selectedCategoryId,
   );
-  const categoryTags = tags.filter((t) => t.categoryID === selectedCategoryId);
+  const categoryTags = tags.filter(
+    (t) => String(t.categoryId) === selectedCategoryId,
+  );
 
   return (
     <div className="flex flex-wrap gap-3 mt-4">

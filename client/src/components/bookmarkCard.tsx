@@ -3,7 +3,7 @@ import type { BookmarkItem } from "../types/bookmark";
 interface BookmarkCardProps {
   item: BookmarkItem;
 }
-/** Displays a single bookmark card with its title, description, and link. */
+
 export function BookmarkCard({ item }: BookmarkCardProps) {
   return (
     <div className="bg-slate-800 border border-slate-700 rounded-lg p-4 text-white">
